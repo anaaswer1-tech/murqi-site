@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطعم مُرقي - Murqi Egypt</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #d35400; 
+            --secondary: #f39c12;
+            --dark: #2c3e50;
+            --light: #fffcf9;
+            --whatsapp: #25d366;
+            --danger: #e74c3c;
+            --insta: #e1306c;
+            --tiktok: #000000;
+            --bg-body: var(--light);
+            --text-main: #333;
+            --card-bg: white;
+        }
+
+        /* ميزة Dark Mode */
+        body.dark-theme {
+            --bg-body: #121212;
+            --text-main: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --light: #1a1a1a;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; padding: 0;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            scroll-behavior: smooth;
+            transition: 0.3s ease;
+        }
+
+        .hidden { display: none !important; }
+
+        /* شريط التوصيل المجاني */
+        .promo-banner {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        /* --- Sidebar --- */
+        .sidebar {
+            position: fixed; top: 0; right: -280px; width: 250px; height: 100%;
+            background: var(--dark); color: white; z-index: 3000;
+            transition: 0.4s; padding: 20px; box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+        }
+        .sidebar.active { right: 0; }
+        .sidebar h2 { border-bottom: 1px solid #444; padding-bottom: 10px; }
+        .side-link { display: block; color: #ddd; text-decoration: none; padding: 12px 0; border-bottom: 1px solid #333; }
+
+        /* --- واجهة الترحيب --- */
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                        url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1200&auto=format&fit=crop');
+            background-size: cover; background-position: center;
+            display: flex; justify-content: center; align-items: center;
+            text-align: center; color: white;
+        }
+
+        .hero-content h1 { font-size: clamp(3.5rem, 10vw, 6rem); margin: 0; font-family: 'Georgia', serif; }
+        .hero-content p { font-size: 1.5rem; margin-bottom: 30px; }
+
+        .btn-order-now {
+            padding: 20px 60px; font-size: 1.4rem;
+            background-color: var(--primary);
+            color: white; border: none; border-radius: 50px;
+            cursor: pointer; transition: 0.4s; font-weight: bold;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-order-now:hover { transform: scale(1.1); background-color: var(--secondary); }
+
+        /* --- الهيدر --- */
+        header {
+            background: var(--card-bg); padding: 15px 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-tools { display: flex; gap: 15px; align-items: center; }
+        .cart-btn {
+            background: var(--dark); color: white; border: none;
+            padding: 10px 25px; border-radius: 25px; cursor: pointer; font-weight: bold;
+        }
+
+        .mode-toggle { background: none; border: none; cursor: pointer; font-size: 1.3rem; color: var(--text-main); }
+
+        /* --- أقسام المنيو --- */
+        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
+        .section-header { text-align: center; margin-bottom: 40px; }
+        .section-header h2 { display: inline-block; border-bottom: 4px solid var(--primary); padding-bottom: 10px; font-size: 2.2rem; color: var(--primary); }
+
+        /* الطبق الرئيسي المخصص */
+        .main-dish-container {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+            background: var(--card-bg); padding: 30px; border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.05); align-items: center;
+            position: relative;
+        }
+
+        .best-seller { position: absolute; top: -10px; left: -10px; background: #f1c40f; color: black; padding: 8px 20px; border-radius: 10px; font-weight: bold; transform: rotate(-5deg); z-index: 5; }
+
+        .main-dish-img img { width: 100%; border-radius: 20px; object-fit: cover; height: 350px; }
+        .dish-details label { display: block; font-weight: bold; margin: 15px 0 8px; }
+        
+        select, input { width: 100%; padding: 12px; border-radius: 10px; border: 2px solid #eee; font-size: 1rem; outline: none; background: var(--card-bg); color: var(--text-main); }
+
+        /* شبكة العناصر */
+        .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
+        .card { background: var(--card-bg); border-radius: 20px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: 0.3s; text-align: center; border: 1px solid #f0f0f0; }
+        .card:hover { transform: translateY(-10px); }
+        .card img { width: 100%; height: 180px; object-fit: cover; }
+        .card-info { padding: 20px; }
+        .price { color: var(--primary); font-weight: bold; font-size: 1.3rem; display: block; margin: 10px 0; }
+        .btn-add-item { width: 100%; padding: 12px; background: var(--dark); color: white; border: none; border-radius: 10px; cursor: pointer; }
+
+        /* --- التقييمات --- */
+        .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; margin-top: 30px; }
+        .testi-card { background: var(--card-bg); padding: 20px; border-radius: 15px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); text-align: right; }
+        .star-rating { color: #f1c40f; font-size: 0.9rem; margin-bottom: 8px; }
+
+        /* قسم تعليقات المستخدمين الجديد */
+        .user-comments-section { background: var(--card-bg); padding: 30px; border-radius: 25px; margin-top: 40px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .comment-input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        .comment-list { border-top: 1px solid #eee; padding-top: 20px; }
+        .comment-item { padding: 10px; border-bottom: 1px solid #f9f9f9; font-size: 0.9rem; }
+
+        /* --- تتبع الطلب --- */
+        #order-tracking { background: #e8f4fd; padding: 20px; border-radius: 15px; margin-top: 20px; text-align: center; color: #2c3e50; }
+        .track-steps { display: flex; justify-content: space-around; margin-top: 15px; font-size: 0.8rem; }
+        .step { color: #ccc; }
+        .step.active { color: var(--primary); font-weight: bold; }
+
+        /* --- التواصل بالشعار فقط --- */
+        .contact-bar { background: var(--dark); color: white; padding: 40px 20px; text-align: center; border-radius: 25px; margin-top: 60px; }
+        .contact-links { display: flex; justify-content: center; gap: 25px; margin-top: 20px; }
+        .social-icon { font-size: 2.5rem; color: white; text-decoration: none; transition: 0.3s; }
+        .social-icon:hover { transform: scale(1.2); }
+        .fa-whatsapp { color: var(--whatsapp); }
+        .fa-instagram { color: var(--insta); }
+        .fa-tiktok { color: #fff; }
+
+        /* Back to Top */
+        #backToTop { position: fixed; bottom: 30px; left: 30px; background: var(--primary); color: white; border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: none; z-index: 1000; font-size: 1.2rem; }
+
+        /* --- السلة والحذف --- */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: var(--card-bg); padding: 40px; border-radius: 25px; width: 90%; max-width: 600px; max-height: 85vh; overflow-y: auto; color: var(--text-main); }
+        
+        .cart-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #eee; }
+        .remove-btn { background: var(--danger); color: white; border: none; border-radius: 5px; padding: 5px 10px; cursor: pointer; font-size: 0.8rem; margin-left: 10px; }
+        .checkout-btn { background: #27ae60; color: white; width: 100%; padding: 15px; border: none; border-radius: 12px; font-size: 1.2rem; cursor: pointer; margin-top: 20px; }
+
+        @media (max-width: 768px) { .main-dish-container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body id="main-body">
+
+    <button id="backToTop" onclick="window.scrollTo(0,0)"><i class="fas fa-chevron-up"></i></button>
+
+    <div id="side-nav" class="sidebar">
+        <button onclick="toggleSidebar()" style="background:none; border:none; color:white; font-size:2rem; cursor:pointer;">&times;</button>
+        <h2>القائمة</h2>
+        <a href="#main-menu" class="side-link" onclick="toggleSidebar()">الأطباق الرئيسية</a>
+        <a href="#sauces-section" class="side-link" onclick="toggleSidebar()">قسم الصوصات</a>
+        <a href="#additions" class="side-link" onclick="toggleSidebar()">إضافات</a>
+        <a href="#drinks" class="side-link" onclick="toggleSidebar()">مشروبات</a>
+        <a href="#reviews" class="side-link" onclick="toggleSidebar()">تقييماتنا</a>
+    </div>
+
+    <section id="hero-screen" class="hero">
+        <div class="hero-content">
+            <h1>Welcome to Murqi</h1>
+            <p>المذاق الهندي الأصيل.. الآن في مصر</p>
+            <button class="btn-order-now" onclick="showMenu()">Order Now</button>
+        </div>
+    </section>
+
+    <section id="order-screen" class="hidden">
+        <div class="promo-banner">🚚 توصيل مجاني لكل الطلبات فوق 450 جنية!</div>
+        <header>
+            <div style="display:flex; align-items:center; gap:15px;">
+                <button onclick="toggleSidebar()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--primary);"><i class="fas fa-bars"></i></button>
+                <h2 style="color:var(--primary); margin:0;">مُرقي | Murqi</h2>
+            </div>
+            <div class="nav-tools">
+                <button class="mode-toggle" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
+                <button class="cart-btn" onclick="toggleCart()">🛒 (<span id="cart-count">0</span>)</button>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="section-header" id="main-menu"><h2> طبق المُرقي الملكي</h2></div>
+            <div class="main-dish-container">
+                <div class="best-seller">BEST SELLER ⭐</div>
+                <div class="main-dish-img"><img src="https://www.chitayeb.tv/files/Chicken-Tikka-Masala.jpg" alt="Biryani"></div>
+                <div class="dish-details">
+                    <h3> مُرقي الملوك</h3>
+                    <p> صدور فراخ مع خضره مع خلطة بهارات مُرقي سرية واربع قطع خبز.</p>
+                    <label>اختر الحجم:</label>
+                    <select id="main-size">
+                        <option value="صغير" data-price="130">صغير (فردي) - 130 ج.م</option>
+                        <option value="وسط" data-price="240">وسط (شخصين) - 240 ج.م</option>
+                        <option value="كبير" data-price="420">كبير (عائلي) - 420 ج.م</option>
+                    </select>
+                    <label>درجة السبايسي (Spiciness):</label>
+                    <select id="main-spice">
+                        <option value=" بدون"> بدون 🥸</option>
+                        <option value="حار">حار 😎</option>
+                        <option value="حار جداً">حار جداً 🫠</option>
+                        <option value="200%💀🌶️🔥"> 200%💀🌶️🔥</option>
+                    </select>
+                    <button class="btn-order-now" style="width:100%; margin-top:20px; border-radius:12px;" onclick="addMainDish()">إضافة للسلة</button>
+                </div>
+            </div>
+
+             <div class="section-header" style="margin-top:60px;"><h2>➕ إضافات اساسية</h2></div>
+            <div class="items-grid">
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=500" alt="Extra Rice">
+                    <div class="card-info"><h4>طبق ارز بسمتي</h4><span class="price">50 ج.م</span><button class="btn-add-item" onclick="addItem('أرز إضافي', 50)">+ إضافة</button></div>
+                </div>
+                <div class="card">
+                    <img src="https://i.ytimg.com/vi/o7eBjAqMBAU/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLDI87-s2zjDYM0GQz1ZVTp2lIx7LA">
+                    <div class="card-info"><h4>خبز  </h4><span class="price">4 ج.م</span><button class="btn-add-item" onclick="addItem('خبز ', 4)">+ إضافة</button></div>
+                </div>
+            </div>
+
+            <div class="section-header" style="margin-top:60px;"><h2>🍯 صوصات التغميس</h2></div>
+            <div class="items-grid">
+                <div class="card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Cacik-1.jpg/960px-Cacik-1.jpg" alt="Sauce">
+                    <div class="card-info"><h4>زبادي</h4><span class="price">30 ج.م</span><button class="btn-add-item" onclick="addItem('زبادي ', 30)">+ إضافة</button></div>
+                </div>
+                <div class="card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Cacik-1.jpg/960px-Cacik-1.jpg" alt="Hot Sauce">
+                    <div class="card-info"><h4> زبادي خلطة خاصة </h4><span class="price">30 ج.م</span><button class="btn-add-item" onclick="addItem('زبادي خلطة خاصة ', 30)">+ إضافة</button></div>
+                </div>
+            </div>
+            
+            <div class="section-header" style="margin-top:60px;"><h2>🥤 المشروبات الباردة</h2></div>
+            <div class="items-grid">
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500" alt="Pepsi">
+                    <div class="card-info">
+                        <h4>مشروب غازي</h4>
+                        <select id="drink-type-1" style="margin-bottom:10px; padding:5px;">
+                            <option value="بيبسي">بيبسي</option>
+                            <option value="كوكاكولا">كوكاكولا</option>
+                            <option value="سبرايت">سبرايت</option>
+                            <option value="فانتا">فانتا</option>
+                            <option value="سفن اب">سفن اب</option>
+                        </select>
+                        <span class="price">30 ج.م</span>
+                        <button class="btn-add-item" onclick="addDrink(1, 30)">+ إضافة</button>
+                    </div>
+                    </div>
+                     <div class="card">
+                    <img src="https://cdn.mafrservices.com/sys-master-root/h49/h9a/27198536089630/12756_main.jpg" alt="Pepsi">
+                    <div class="card-info"><h4>جهينة لبن رايب </h4><span class="price">30 ج.م</span><button class="btn-add-item" onclick="addItem('جهينة لبن رايب ', 30)">+ إضافة</button></div>
+                </div>
+                <div class="card">
+                    <img src="https://eg.jumia.is/unsafe/fit-in/680x680/filters:fill(white)/product/45/773212/2.jpg?5138" alt="water">
+                    <div class="card-info"><h4> مياه معدنية</h4><span class="price">10 ج.م</span><button class="btn-add-item" onclick="addItem('مياه معدنية', 10)">+ إضافة</button></div>
+                </div>
+                </div>
+            </div>
+
+            <div class="user-comments-section">
+                <h3>💬 شاركنا رأيك في تجربتك</h3>
+                <div class="comment-input-group">
+                    <input type="text" id="user-comment-input" placeholder="اكتب تعليقك هنا...">
+                    <button class="btn-add-item" style="width: auto; padding: 10px 25px;" onclick="addUserComment()">نشر</button>
+                </div>
+                <div class="comment-list" id="user-comment-list">
+                    <div class="comment-item">أفضل خدمة توصيل في المنطقة!</div>
+                </div>
+            </div>
+
+            <div style="text-align:center; margin-top:40px;">
+                <button class="btn-order-now" onclick="toggleCart()" style="background:var(--dark); font-size:1.1rem; padding:15px 40px;">🛒 عرض محتويات السلة</button>
+            </div>
+
+            <div class="section-header" id="reviews" style="margin-top:80px;"><h2>⭐ آراء عملائنا (4.5/5)</h2></div>
+            <div class="testimonials-grid" id="testi-grid"></div>
+
+            <div id="order-tracking" class="hidden">
+                <h3>🔍 تتبع حالة طلبك</h3>
+                <div class="track-steps">
+                    <div class="step active">تم الاستلام</div>
+                    <div class="step">قيد التحضير</div>
+                    <div class="step">مع المندوب</div>
+                </div>
+            </div>
+
+            <div class="contact-bar">
+                <h3>تواصل معنا 💬</h3>
+                <div class="contact-links">
+                    <a href="https://wa.me/201555123358" target="_blank" class="social-icon"><i class="fab fa-whatsapp"></i></a>
+                    <a href="https://instagram.com/king_murqi" target="_blank" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    <a href="https://tiktok.com/@murqi" target="_blank" class="social-icon"><i class="fab fa-tiktok"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="cart-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 style="text-align:center; color:var(--primary);">مراجعة طلبك 🧾</h2>
+            <div id="cart-items-list" style="margin:20px 0; border-top:1px solid #eee; padding-top:15px;"></div>
+            <div style="font-size: 1.5rem; font-weight: bold; text-align: center; margin-bottom: 25px;">الإجمالي: <span id="final-total">0</span> ج.م</div>
+            <form id="checkout-form">
+                <input type="text" id="u-name" required placeholder="الاسم بالكامل" style="margin-bottom:10px;">
+                <input type="text" id="u-number" required placeholder="رقم الهاتف " style="margin-bottom:10px;">
+                <input type="text" id="u-address" required placeholder="عنوان التوصيل" style="margin-bottom:10px;">
+                <p style="font-size: 0.8rem; color: #888;"><i class="fas fa-info-circle"></i> ميزة "الطلب المتكرر" مفعلة: سيتم حفظ بياناتك تلقائياً والجمع في السلة.</p>
+                <select id="u-pay" style="margin-bottom:20px;">
+                    <option value="cash">كاش عند الاستلام</option>
+                    <option value="online">دفع إلكتروني</option>
+                </select>
+                <button type="submit" class="checkout-btn">تأكيد الطلب عبر واتساب</button>
+                <button type="button" onclick="toggleCart()" style="background:none; border:none; width:100%; margin-top:10px; color:#999; cursor:pointer;">إغلاق</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let total = 0;
+
+        // ميزة الطلب المتكرر: استعادة البيانات عند التحميل
+        window.onload = function() {
+            if(localStorage.getItem('murqi_name')) {
+                document.getElementById('u-name').value = localStorage.getItem('murqi_name');
+                document.getElementById('u-number').value = localStorage.getItem('murqi_number');
+                document.getElementById('u-address').value = localStorage.getItem('murqi_address');
+            }
+            generateTestimonials();
+        };
+
+        function toggleDarkMode() { document.body.classList.toggle('dark-theme'); }
+        function toggleSidebar() { document.getElementById('side-nav').classList.toggle('active'); }
+
+        window.onscroll = function() {
+            document.getElementById('backToTop').style.display = window.scrollY > 500 ? 'block' : 'none';
+        };
+
+        function showMenu() {
+            document.getElementById('hero-screen').classList.add('hidden');
+            document.getElementById('order-screen').classList.remove('hidden');
+            window.scrollTo(0,0);
+        }
+
+        function addMainDish() {
+            const sizeBox = document.getElementById('main-size');
+            const size = sizeBox.value;
+            const price = parseInt(sizeBox.options[sizeBox.selectedIndex].getAttribute('data-price'));
+            const spice = document.getElementById('main-spice').value;
+            addItem(` مُرقي الملوك (${size}) [${spice}]`, price);
+        }
+
+        function addDrink(id, price) {
+            const drinkType = document.getElementById('drink-type-' + id).value;
+            addItem(`مشروب غازي (${drinkType})`, price);
+        }
+
+        // ميزة الجمع في السلة: مطورة لدعم الطلب المتكرر
+        function addItem(name, price) {
+            const existingItem = cart.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name, price, quantity: 1 });
+            }
+            total += price;
+            updateUI();
+        }
+
+        function removeItem(name) {
+            const index = cart.findIndex(item => item.name === name);
+            if (index > -1) {
+                total -= cart[index].price;
+                if (cart[index].quantity > 1) {
+                    cart[index].quantity -= 1;
+                } else {
+                    cart.splice(index, 1);
+                }
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('cart-count').innerText = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('final-total').innerText = total;
+            const list = document.getElementById('cart-items-list');
+            list.innerHTML = cart.length === 0 ? "<p style='text-align:center;'>السلة فارغة</p>" : 
+                cart.map(item => `
+                    <div class="cart-item">
+                        <span>${item.name} (x${item.quantity})</span>
+                        <div><b>${item.price * item.quantity} ج.م</b><button class="remove-btn" onclick="removeItem('${item.name}')">حذف</button></div>
+                    </div>
+                `).join('');
+        }
+
+        function addUserComment() {
+            const input = document.getElementById('user-comment-input');
+            const list = document.getElementById('user-comment-list');
+            if(input.value.trim() !== "") {
+                const div = document.createElement('div');
+                div.className = "comment-item";
+                div.textContent = input.value;
+                list.prepend(div);
+                input.value = "";
+            }
+        }
+
+        function toggleCart() { document.getElementById('cart-modal').classList.toggle('hidden'); }
+
+        function generateTestimonials() {
+            const grid = document.getElementById('testi-grid');
+            const clients = ["أحمد ح.", "سارة م.", "ياسين ع.", "منى ل.", "عمر خ.", "ليلى ب."];
+            const comments = ["الأكل يجنن!", "تجربة رائعة", "السبايسي مظبوط جداً", "أفضل مطعم هندي"];
+            let html = "";
+            for(let i=1; i<=27; i++) {
+                const name = clients[i % clients.length] + " " + i;
+                const stars = i % 10 === 0 ? "⭐⭐⭐⭐" : "⭐⭐⭐⭐⭐"; 
+                const comment = i % 2 === 0 ? comments[i % comments.length] : ""; 
+                html += `<div class="testi-card"><div class="star-rating">${stars}</div><strong>${name}</strong>${comment ? `<p>${comment}</p>` : ''}</div>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        document.getElementById('checkout-form').onsubmit = function(e) {
+            e.preventDefault();
+            if(cart.length === 0) return alert("سلتك فارغة!");
+
+            const uName = document.getElementById('u-name').value;
+            const uNumber = document.getElementById('u-number').value;
+            const uAddress = document.getElementById('u-address').value;
+
+            localStorage.setItem('murqi_name', uName);
+            localStorage.setItem('murqi_number', uNumber);
+            localStorage.setItem('murqi_address', uAddress);
+
+            let itemsList = cart.map(item => `- ${item.name} x${item.quantity} (${item.price * item.quantity} ج.م)`).join('%0A');
+            let message = `*طلب جديد من مطعم مُرقي*%0A%0A*الاسم:* ${uName}%0A*الهاتف:* ${uNumber}%0A*العنوان:* ${uAddress}%0A%0A*الطلبات:*%0A${itemsList}%0A%0A*الإجمالي:* ${total} ج.م`;
+
+            window.open(`https://wa.me/201555123358?text=${message}`, '_blank');
+            document.getElementById('order-tracking').classList.remove('hidden');
+            cart = []; total = 0; updateUI(); toggleCart();
+            alert("شكراً لك! تم إرسال طلبك.");
+        };
+    </script>
+</body>
+</html>
